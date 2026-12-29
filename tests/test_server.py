@@ -29,6 +29,19 @@ def test_page_files(client, url):
     assert response.headers["Cache-Control"] == "public, max-age=0"
 
 
+def test_page_with_another_data_folder(tmp_path):
+    (tmp_path / "data.json").write_text('{"data": []}')
+    client = create_app(Settings(root=tmp_path)).test_client()
+    for url in (
+        "/",
+        "/static/index.js",
+        "/assets/js/index_modules/index_config.js",
+        "/img/curve-image.jpg",
+        "/data/data.json",
+    ):
+        assert client.get(url).status_code == 200
+
+
 @pytest.mark.parametrize(
     "url, file",
     [

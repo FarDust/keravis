@@ -46,6 +46,8 @@ This was read from the code before the port. Where noted, the old files were als
   `threshold` are used. The headless package is smaller and needs no display libraries.
 - **The image route draws without pyplot.** Its shared figure kept every earlier image, and its macOS
   window backend cannot be used from server threads.
+- **The web page is part of the package**, in `src/keravis/web`. `KERAVIS_ROOT` moves only the data:
+  `game_data`, `logs`, `saved_networks` and `data.json`.
 - The learning rules, including the target at the end of a round, are unchanged.
 
 ## Alternatives

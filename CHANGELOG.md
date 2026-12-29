@@ -11,6 +11,7 @@ Versions follow [Semantic Versioning](https://semver.org).
   `requirements.txt`.
 - The scripts are now the commands `keravis train`, `play`, `serve` and `scatter`.
 - New checkpoints go to `saved_networks/tf2`. The TensorFlow 1 checkpoints still load.
+- The web page files moved to `src/keravis/web`.
 - TensorBoard statistics are named after the layer, for example `conv1/kernel/mean`.
 
 ### Added

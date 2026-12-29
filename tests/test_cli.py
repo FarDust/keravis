@@ -56,6 +56,11 @@ def test_train_saves_checkpoint_history_and_summaries(run, tmp_path, monkeypatch
     assert "Successfully loaded" in run("train", "--steps", "1").output
 
 
+def test_scatter_without_rounds(run, tmp_path):
+    assert run("scatter").exit_code == 0
+    assert json.loads((tmp_path / "data.json").read_text()) == {"data": []}
+
+
 def test_scatter(run, tmp_path):
     games = tmp_path / "game_data"
     games.mkdir()

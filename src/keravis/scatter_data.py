@@ -14,7 +14,7 @@ def collect_scores(game_data):
             }
         )
 
-    minimum = min(entry["timestamp"] for entry in rounds)
+    minimum = min((entry["timestamp"] for entry in rounds), default=0)
     for entry in rounds:
         entry["timestamp"] -= minimum
     return {"data": rounds}

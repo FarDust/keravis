@@ -1,4 +1,5 @@
 from io import BytesIO
+from pathlib import Path
 
 import numpy as np
 from flask import (
@@ -13,14 +14,13 @@ from flask import (
 
 from keravis.process_arrays import array_to_image
 
+WEB = Path(__file__).parent / "web"
+
 
 def create_app(settings):
     root = settings.root.resolve()
     app = Flask(
-        __name__,
-        root_path=str(root),
-        template_folder="templates",
-        static_folder="static",
+        __name__, template_folder=WEB / "templates", static_folder=WEB / "static"
     )
 
     def send_json(directory, name):
@@ -41,15 +41,15 @@ def create_app(settings):
 
     @app.route("/assets/<path:path>")
     def send_assets(path):
-        return send_from_directory("assets", path)
+        return send_from_directory(WEB / "assets", path)
 
     @app.route("/logs/<path:path>")
     def send_logs(path):
-        return send_from_directory("logs", path)
+        return send_from_directory(root / "logs", path)
 
     @app.route("/img/<path:path>")
     def send_img(path):
-        return send_from_directory("img", path)
+        return send_from_directory(WEB / "img", path)
 
     @app.route("/image", methods=["POST"])
     def image():

@@ -1,5 +1,7 @@
 """The TensorFlow 1 graph saved in the repository is the reference here."""
 
+import shutil
+
 import cv2
 import numpy as np
 import pytest
@@ -25,15 +27,16 @@ def batch():
     return s, a, y
 
 
-def test_loads_the_saved_model_and_processes_one_image(repository):
+def test_loads_the_saved_model_and_processes_one_image(repository, tmp_path):
+    # Copy only the TensorFlow 1 files, so a local training run cannot interfere.
+    for file in (repository / "saved_networks").glob("c*"):
+        shutil.copy(file, tmp_path)
     learner = Learner()
-    path = CheckpointStore(
-        repository / "saved_networks", learner.network, learner.optimizer
-    ).restore()
+    path = CheckpointStore(tmp_path, learner.network, learner.optimizer).restore()
     assert path.endswith("curve-fever-dqn-2000")
 
     image = cv2.imread(
-        str(repository / "img" / "curve-image.jpg"), cv2.IMREAD_GRAYSCALE
+        str(repository / "src/keravis/web/img/curve-image.jpg"), cv2.IMREAD_GRAYSCALE
     )
     _, frame = cv2.threshold(cv2.resize(image, (80, 80)), 1, 255, cv2.THRESH_BINARY)
     state = np.stack([frame] * 4, axis=2)[np.newaxis].astype(np.float32)
