@@ -1,6 +1,6 @@
-import pygame
 import math
 import random
+
 from pygame.math import Vector2 as Vec2
 
 curve_d = 5
