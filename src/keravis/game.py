@@ -1,16 +1,19 @@
-import pygame
-import cv2
 import json
 import time
 from itertools import count
-from fever import Curve
+
+import cv2
+import pygame
+
+from keravis.fever import Curve
 
 background = (0, 0, 0)
 frame_size = 80
 
 
 class Game:
-    def __init__(self, w, h):
+    def __init__(self, w, h, game_data):
+        self.game_data = game_data
         self.screen = pygame.display.set_mode((w, h))
         self.curve = Curve(pygame.math.Vector2(50, 50))
         self.screen_width = w
@@ -86,20 +89,20 @@ class Game:
         current_time = time.time()
         timestamp = current_time - self.time
         timestamp_ms = int(current_time * 1e7)
-        json.dump(
-            {
-                "round": self.current,
-                "history": list(
-                    map(
-                        lambda pos: {"x": int(pos.x), "y": int(pos.y)},
-                        self.curve.history,
-                    )
-                ),
-                "timestampE7": timestamp_ms,
-                "timestamp": timestamp,
-                "best_score": self.best_score,
-            },
-            open("game_data/game_{}_{}.json".format(self.current, timestamp_ms), "w"),
+        path = self.game_data / f"game_{self.current}_{timestamp_ms}.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            json.dumps(
+                {
+                    "round": self.current,
+                    "history": [
+                        {"x": int(pos.x), "y": int(pos.y)} for pos in self.curve.history
+                    ],
+                    "timestampE7": timestamp_ms,
+                    "timestamp": timestamp,
+                    "best_score": self.best_score,
+                }
+            )
         )
         self.latest_score = score
         self.time = time.time()
