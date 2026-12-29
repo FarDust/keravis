@@ -32,8 +32,9 @@ def test_loads_the_saved_model_and_processes_one_image(repository, tmp_path):
     for file in (repository / "saved_networks").glob("c*"):
         shutil.copy(file, tmp_path)
     learner = Learner()
-    path = CheckpointStore(tmp_path, learner.network, learner.optimizer).restore()
-    assert path.endswith("curve-fever-dqn-2000")
+    store = CheckpointStore(tmp_path, learner.network, learner.optimizer)
+    assert store.restore().endswith("curve-fever-dqn-2000")
+    assert store.save(1000).endswith("curve-fever-dqn-3000")
 
     image = cv2.imread(
         str(repository / "src/keravis/web/img/curve-image.jpg"), cv2.IMREAD_GRAYSCALE

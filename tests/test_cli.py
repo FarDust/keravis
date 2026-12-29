@@ -6,6 +6,7 @@ import tensorflow as tf
 from typer.testing import CliRunner
 
 from keravis import train as training
+from keravis.checkpoints import CheckpointStore
 from keravis.cli import app
 
 
@@ -32,12 +33,35 @@ def test_train_saves_checkpoint_history_and_summaries(run, tmp_path, monkeypatch
         lambda curve: curve.timestep == 5 and next(crashes, False),
     )
 
+    transitions = []
+    learn = training.Learner.learn
+
+    def record_and_learn(learner, minibatch):
+        transitions.extend(minibatch)
+        return learn(learner, minibatch)
+
+    monkeypatch.setattr(training.Learner, "learn", record_and_learn)
+
     result = run("train", "--steps", "1000")
 
     assert result.exit_code == 0
     assert "No previous network weights found" in result.output
     assert "TIMESTEP 1000 | STATE explore" in result.output
     assert (tmp_path / "saved_networks/tf2/curve-fever-dqn-1000.index").exists()
+
+    # One update for each of the steps 961 to 999.
+    learner = training.Learner()
+    CheckpointStore(
+        tmp_path / "saved_networks", learner.network, learner.optimizer
+    ).restore()
+    assert learner.optimizer.iterations == 39
+
+    # The next state is the new frame followed by the three latest old ones.
+    for state, _, _, after in transitions:
+        np.testing.assert_array_equal(after[:, :, 1:], state[:, :, :3])
+    assert any(
+        (after[:, :, 0] != state[:, :, 0]).any() for state, *_, after in transitions
+    )
 
     (history,) = (tmp_path / "logs/history").glob("network-*.json")
     steps = json.loads(history.read_text())
@@ -54,6 +78,18 @@ def test_train_saves_checkpoint_history_and_summaries(run, tmp_path, monkeypatch
     assert {"conv1/kernel/mean", "fc2/bias/histogram", "input", "output"} <= tags
 
     assert "Successfully loaded" in run("train", "--steps", "1").output
+
+
+def test_a_second_run_keeps_the_checkpoints_of_the_first(run, tmp_path, monkeypatch):
+    monkeypatch.setattr(training, "OBSERVE", 998)
+    checkpoints = tmp_path / "saved_networks/tf2"
+    run("train", "--steps", "1000")
+    first = (checkpoints / "curve-fever-dqn-1000.index").read_bytes()
+
+    run("train", "--steps", "1000")
+
+    assert (checkpoints / "curve-fever-dqn-1000.index").read_bytes() == first
+    assert (checkpoints / "curve-fever-dqn-2000.index").exists()
 
 
 def test_scatter_without_rounds(run, tmp_path):

@@ -6,11 +6,12 @@ Versions follow [Semantic Versioning](https://semver.org).
 
 ### Changed
 
-- The project runs on Python 3.13, TensorFlow 2.22, OpenCV 5.1 and pygame 2.6.
+- The project runs on Python 3.12 and 3.13, TensorFlow 2.22, OpenCV 5.1 and pygame 2.6.
 - `pyproject.toml` and `uv.lock` replace `Pipfile`, `Pipfile.lock`, `new_pipfile` and
   `requirements.txt`.
 - The scripts are now the commands `keravis train`, `play`, `serve` and `scatter`.
 - New checkpoints go to `saved_networks/tf2`. The TensorFlow 1 checkpoints still load.
+  Their numbers continue from the loaded checkpoint, so a new run no longer replaces earlier ones.
 - The web page files moved to `src/keravis/web`.
 - TensorBoard statistics are named after the layer, for example `conv1/kernel/mean`.
 

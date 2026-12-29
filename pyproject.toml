@@ -3,7 +3,7 @@ name = "keravis"
 version = "2.0.0"
 description = "Deep Q-learning on a small Curve Fever game, with a web page that shows the network"
 readme = "README.md"
-requires-python = ">=3.13,<3.14"
+requires-python = ">=3.12,<3.14"
 license = "MIT"
 license-files = ["MIT-LICENSE"]
 dependencies = [

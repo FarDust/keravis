@@ -38,6 +38,7 @@ class CheckpointStore:
         self.directory = Path(directory)
         self.network = network
         self.optimizer = optimizer
+        self.earlier_steps = 0
         self.checkpoint = tf.train.Checkpoint(network=network, optimizer=optimizer)
         self.manager = tf.train.CheckpointManager(
             self.checkpoint,
@@ -51,11 +52,14 @@ class CheckpointStore:
         latest = self.manager.latest_checkpoint
         if latest:
             self.checkpoint.restore(latest).assert_existing_objects_matched()
-            return latest
-        latest = tf.train.latest_checkpoint(str(self.directory))
+        else:
+            latest = tf.train.latest_checkpoint(str(self.directory))
+            if latest:
+                import_tf1_checkpoint(latest, self.network, self.optimizer)
         if latest:
-            import_tf1_checkpoint(latest, self.network, self.optimizer)
+            self.earlier_steps = int(latest.rpartition("-")[2])
         return latest
 
     def save(self, timestep):
-        return self.manager.save(checkpoint_number=timestep)
+        """Save under a number that continues from the restored checkpoint."""
+        return self.manager.save(checkpoint_number=self.earlier_steps + timestep)

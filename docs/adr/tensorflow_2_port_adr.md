@@ -1,4 +1,4 @@
-# Port to Python 3.13 and TensorFlow 2
+# Port to Python 3.12+ and TensorFlow 2
 
 Status: accepted, 2026-12-29
 
@@ -33,15 +33,17 @@ This was read from the code before the port. Where noted, the old files were als
 
 - **One package.** The code is in `src/keravis` with one command, `keravis`. `pyproject.toml` and
   `uv.lock` are the only Python dependency files.
-- **Python 3.13 only.** pygame 2.6.1 has no wheel for 3.14, and TensorFlow 2.22.1 has no macOS or
-  Windows wheel for 3.12.
+- **Python 3.12 and 3.13.** pygame 2.6.1 has no wheel for 3.14. `.python-version` selects 3.13.
+- **OpenCV 5.1.** Its macOS wheels need macOS 15, while TensorFlow 2.22.1 needs macOS 12.
 - **NumPy below 2.6.** TensorFlow 2.22.1 accepts 2.6 in its metadata, but importing it then fails
   with an `AttributeError`. Remove the cap when a TensorFlow release fixes this.
 - **Keras layers and a `tf.function` training step** replace the graph and the session. Adam keeps
   the TensorFlow 1 epsilon of 1e-8, because the Keras default is 1e-7.
 - **Old checkpoints still load.** `import_tf1_checkpoint` copies the weights and the Adam state.
 - **New checkpoints go to `saved_networks/tf2`.** The newest five are kept. The two TensorFlow 1
-  checkpoints are never overwritten or deleted.
+  checkpoints are never overwritten or deleted. The step count still starts at 0 on every run, but
+  the checkpoint number adds the number of the loaded checkpoint. A run that starts from the
+  TensorFlow 1 checkpoint 2000 saves 3000 first.
 - **`opencv-python-headless` replaces `opencv-contrib-python`.** Only `resize`, `cvtColor` and
   `threshold` are used. The headless package is smaller and needs no display libraries.
 - **The image route draws without pyplot.** Its shared figure kept every earlier image, and its macOS
